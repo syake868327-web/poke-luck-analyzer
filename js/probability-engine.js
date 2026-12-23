@@ -223,7 +223,13 @@ window.ProbEngine = (function () {
      3. 追加効果・ひるみ (Secondary Effects & Flinch)
      ------------------------------------------------------------------------ */
   function calcSecondary(cfg) {
-    const moveAcc = clamp(parseFloat(cfg.moveAcc) || 100, 0, 100) / 100;
+    const baseMoveAcc = clamp(parseFloat(cfg.moveAcc) || 100, 1, 100);
+    const accStage = clamp(parseInt(cfg.accStage, 10) || 0, -6, 6);
+    const evaStage = clamp(parseInt(cfg.evaStage, 10) || 0, -6, 6);
+    const netStage = clamp(accStage - evaStage, -6, 6);
+    const stageMult = accuracyStageMultiplier(netStage);
+    const moveAcc = clamp((baseMoveAcc / 100) * stageMult, 0, 1);
+
     let rawEffect = clamp(parseFloat(cfg.effectRate) || 0, 0, 100) / 100;
 
     if (cfg.blocked) {
@@ -237,6 +243,7 @@ window.ProbEngine = (function () {
     const hitAndEffect = moveAcc * rawEffect;
     const hitNoEffect = moveAcc * (1 - rawEffect);
     const missProb = 1 - moveAcc;
+    const stageText = netStage === 0 ? '' : ` (ランク補正${netStage > 0 ? '+' : ''}${netStage})`;
 
     if (cfg.doubleSpread) {
       // Double battle spread move hitting 2 targets independently
@@ -247,7 +254,7 @@ window.ProbEngine = (function () {
       return {
         prob: atLeastOneEffect,
         caption: 'ダブル範囲技で少なくとも1体に追加効果(怯み等)が出る確率',
-        note: `1体あたり実質発生率 ${(hitAndEffect * 100).toFixed(2)}% (命中${(moveAcc * 100).toFixed(0)}% × 効果${(rawEffect * 100).toFixed(0)}%)`,
+        note: `1体あたり実質発生率 ${(hitAndEffect * 100).toFixed(2)}% (実効命中${(moveAcc * 100).toFixed(1)}%${stageText} × 効果${(rawEffect * 100).toFixed(0)}%)`,
         defaultLabel: '範囲技(2体) 追加効果/怯み判定',
         breakdown: [
           { label: '2体とも追加効果(両方怯み等)', prob: bothEffect },
@@ -264,7 +271,7 @@ window.ProbEngine = (function () {
       caption: cfg.evalBasis === 'on_hit'
         ? '命中した前提で追加効果・怯みが発生する確率'
         : '技選択時点で命中かつ追加効果・怯みが発生する確率',
-      note: `技命中 ${(moveAcc * 100).toFixed(1)}% × 追加効果率 ${(rawEffect * 100).toFixed(1)}%${cfg.sereneGrace ? ' (てんめぐ補正込)' : ''}${cfg.blocked ? ' (隠密マント/りんぷん無効)' : ''}`,
+      note: `実効命中 ${(moveAcc * 100).toFixed(1)}%${stageText} × 追加効果率 ${(rawEffect * 100).toFixed(1)}%${cfg.sereneGrace ? ' (てんめぐ補正込)' : ''}${cfg.blocked ? ' (隠密マント/りんぷん無効)' : ''}`,
       defaultLabel: `追加効果/怯み判定 (${(primary * 100).toFixed(1)}%)`,
       breakdown: [
         { label: '命中 かつ 追加効果発生', prob: hitAndEffect },
@@ -365,8 +372,13 @@ window.ProbEngine = (function () {
      ------------------------------------------------------------------------ */
   function calcMultiHit(cfg) {
     const baseAcc = clamp(parseFloat(cfg.baseAcc) || 90, 1, 100) / 100;
+    const accStage = clamp(parseInt(cfg.accStage, 10) || 0, -6, 6);
+    const evaStage = clamp(parseInt(cfg.evaStage, 10) || 0, -6, 6);
+    const netStage = clamp(accStage - evaStage, -6, 6);
+    const stageMult = accuracyStageMultiplier(netStage);
     const wideLens = !!cfg.wideLens;
-    const pHit = clamp(baseAcc * (wideLens ? 1.1 : 1.0), 0, 1);
+    const pHit = clamp(baseAcc * stageMult * (wideLens ? 1.1 : 1.0), 0, 1);
+    const stageNote = netStage === 0 ? '' : `・ランク${netStage > 0 ? '+' : ''}${netStage}`;
 
     if (cfg.moveType === 'triple_axel') {
       // 3 independent accuracy checks (20 -> 40 -> 60 BP)
@@ -383,7 +395,7 @@ window.ProbEngine = (function () {
       return {
         prob: targetProb,
         caption: `トリプルアクセルが ${minHits}回以上ヒットする確率`,
-        note: `1段あたり命中 ${(pHit * 100).toFixed(1)}%${wideLens ? '(広角込)' : ''} | 期待合計威力 ${expBp.toFixed(1)} (完走時120)`,
+        note: `1段あたり命中 ${(pHit * 100).toFixed(1)}%${wideLens ? '(広角込)' : ''}${stageNote} | 期待合計威力 ${expBp.toFixed(1)} (完走時120)`,
         defaultLabel: `トリプルアクセル ${minHits}発以上命中判定`,
         breakdown: [
           { label: '3発完走 (合計威力 120)', prob: p3 },
@@ -405,7 +417,7 @@ window.ProbEngine = (function () {
       return {
         prob: targetProb,
         caption: `ネズミざんが ${minHits}回以上連続ヒットする確率`,
-        note: `1段あたり命中 ${(pHit * 100).toFixed(1)}%${wideLens ? '(広角込)' : ''} | 期待ヒット数 ${expHits.toFixed(2)}回 (期待威力 ${(expHits * 20).toFixed(0)})`,
+        note: `1段あたり命中 ${(pHit * 100).toFixed(1)}%${wideLens ? '(広角込)' : ''}${stageNote} | 期待ヒット数 ${expHits.toFixed(2)}回 (期待威力 ${(expHits * 20).toFixed(0)})`,
         defaultLabel: `ネズミざん ${minHits}回以上ヒット判定`,
         breakdown: [
           { label: '10発完走 (威力 200)', prob: Math.pow(pHit, 10) },
@@ -439,7 +451,7 @@ window.ProbEngine = (function () {
     return {
       prob: targetProb,
       caption: `連続技が命中して ${minHits}回以上ヒットする確率`,
-      note: `技命中 ${(pHit * 100).toFixed(1)}% | ${itemNote} | 期待ヒット数 ${expHits.toFixed(2)}回`,
+      note: `技命中 ${(pHit * 100).toFixed(1)}%${stageNote} | ${itemNote} | 期待ヒット数 ${expHits.toFixed(2)}回`,
       defaultLabel: `連続技 ${minHits}回以上ヒット判定`,
       breakdown: [
         { label: '5回ヒット', prob: pHit * weights[5] },
@@ -488,7 +500,12 @@ window.ProbEngine = (function () {
      7. ダメージ乱数・複数発突破率 (16-Step Damage Roll & Convolution)
      ------------------------------------------------------------------------ */
   function calcDamageRoll(cfg) {
-    const moveAcc = clamp(parseFloat(cfg.moveAcc) || 100, 1, 100) / 100;
+    const baseMoveAcc = clamp(parseFloat(cfg.moveAcc) || 100, 1, 100);
+    const accStage = clamp(parseInt(cfg.accStage, 10) || 0, -6, 6);
+    const evaStage = clamp(parseInt(cfg.evaStage, 10) || 0, -6, 6);
+    const netStage = clamp(accStage - evaStage, -6, 6);
+    const moveAcc = clamp((baseMoveAcc / 100) * accuracyStageMultiplier(netStage), 0, 1);
+    const stageText = netStage === 0 ? '' : `(ランク${netStage > 0 ? '+' : ''}${netStage})`;
 
     if (cfg.inputMode === 'quick16') {
       const favRolls = clamp(parseInt(cfg.favorableRolls, 10) || 8, 0, 16);
@@ -497,7 +514,7 @@ window.ProbEngine = (function () {
       return {
         prob: withAcc,
         caption: cfg.includeAcc ? '命中率込みの乱数1発突破確率' : 'ダメージ乱数(16段階)での突破確率',
-        note: `16段階中 ${favRolls}個の乱数で撃破 (${(rollProb * 100).toFixed(2)}%)${cfg.includeAcc ? ` × 命中${(moveAcc * 100).toFixed(0)}%` : ''}`,
+        note: `16段階中 ${favRolls}個の乱数で撃破 (${(rollProb * 100).toFixed(2)}%)${cfg.includeAcc ? ` × 実効命中${(moveAcc * 100).toFixed(1)}%${stageText}` : ''}`,
         defaultLabel: `乱数撃破判定 (${favRolls}/16${cfg.includeAcc ? '・命中込' : ''})`,
         breakdown: [
           { label: '乱数のみで倒せる確率 (命中前提)', prob: rollProb },

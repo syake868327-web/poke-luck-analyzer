@@ -9,6 +9,7 @@
     rightTab: 'current', // 'current' | 'history'
     mobileTab: 'calc', // 'calc' | 'luck' | 'history'
     customLabelTouched: false,
+    selectedBreakdownIndex: null,
     currentCalc: null,
     activeEvents: [],
     savedMatches: [],
@@ -33,6 +34,8 @@
       },
       secondary: {
         moveAcc: 100,
+        accStage: 0,
+        evaStage: 0,
         effectRate: 30,
         sereneGrace: false,
         kingsRock: false,
@@ -54,6 +57,8 @@
       multihit: {
         moveType: 'standard25',
         baseAcc: 90,
+        accStage: 0,
+        evaStage: 0,
         itemMode: 'loaded_dice',
         wideLens: false,
         minHits: 4
@@ -71,6 +76,8 @@
         hits: 2,
         healPerTurn: 0,
         moveAcc: 100,
+        accStage: 0,
+        evaStage: 0,
         includeAcc: false
       },
       custom: {
@@ -399,6 +406,17 @@
           </div>
         </div>
 
+        <div class="field-grid cols-2">
+          <div class="field-group">
+            <label for="sec-acc-stage" class="field-label">自分の命中ランク</label>
+            <select id="sec-acc-stage" class="select-control">${stageOptionsHtml(cfg.accStage)}</select>
+          </div>
+          <div class="field-group">
+            <label for="sec-eva-stage" class="field-label">相手の回避ランク</label>
+            <select id="sec-eva-stage" class="select-control">${stageOptionsHtml(cfg.evaStage)}</select>
+          </div>
+        </div>
+
         <div class="check-grid">
           <label class="toggle-chip" for="sec-serene-grace">
             <input type="checkbox" id="sec-serene-grace" ${cfg.sereneGrace ? 'checked' : ''} />
@@ -440,6 +458,8 @@
       });
       $('sec-acc-input').addEventListener('input', (e) => { cfg.moveAcc = Number(e.target.value) || 100; recalcAndRender(true); });
       $('sec-rate-input').addEventListener('input', (e) => { cfg.effectRate = Number(e.target.value) || 0; state.customLabelTouched = false; recalcAndRender(true); });
+      $('sec-acc-stage').addEventListener('change', (e) => { cfg.accStage = Number(e.target.value); recalcAndRender(true); });
+      $('sec-eva-stage').addEventListener('change', (e) => { cfg.evaStage = Number(e.target.value); recalcAndRender(true); });
       $('sec-serene-grace').addEventListener('change', (e) => { cfg.sereneGrace = e.target.checked; recalcAndRender(true); });
       $('sec-kings-rock').addEventListener('change', (e) => { cfg.kingsRock = e.target.checked; recalcAndRender(true); });
       $('sec-blocked').addEventListener('change', (e) => { cfg.blocked = e.target.checked; recalcAndRender(true); });
@@ -547,6 +567,17 @@
           </div>
         </div>
 
+        <div class="field-grid cols-2">
+          <div class="field-group">
+            <label for="mh-acc-stage" class="field-label">自分の命中ランク</label>
+            <select id="mh-acc-stage" class="select-control">${stageOptionsHtml(cfg.accStage)}</select>
+          </div>
+          <div class="field-group">
+            <label for="mh-eva-stage" class="field-label">相手の回避ランク</label>
+            <select id="mh-eva-stage" class="select-control">${stageOptionsHtml(cfg.evaStage)}</select>
+          </div>
+        </div>
+
         ${cfg.moveType === 'standard25' ? `
           <div class="field-group">
             <span class="field-label">回数補正 (持ち物・特性)</span>
@@ -577,6 +608,8 @@
       });
       $('mh-acc-input').addEventListener('input', (e) => { cfg.baseAcc = Number(e.target.value) || 90; recalcAndRender(true); });
       $('mh-minhits-input').addEventListener('input', (e) => { cfg.minHits = Number(e.target.value) || minKFloor; state.customLabelTouched = false; recalcAndRender(true); });
+      $('mh-acc-stage').addEventListener('change', (e) => { cfg.accStage = Number(e.target.value); recalcAndRender(true); });
+      $('mh-eva-stage').addEventListener('change', (e) => { cfg.evaStage = Number(e.target.value); recalcAndRender(true); });
       $('mh-wide-lens').addEventListener('change', (e) => { cfg.wideLens = e.target.checked; recalcAndRender(true); });
       if (cfg.moveType === 'standard25') {
         $('mh-item-none').addEventListener('click', () => { cfg.itemMode = 'none'; renderCategoryForm(); recalcAndRender(true); });
@@ -689,6 +722,17 @@
             </label>
           </div>
         </div>
+
+        <div class="field-grid cols-2">
+          <div class="field-group">
+            <label for="dmg-acc-stage" class="field-label">自分の命中ランク</label>
+            <select id="dmg-acc-stage" class="select-control">${stageOptionsHtml(cfg.accStage)}</select>
+          </div>
+          <div class="field-group">
+            <label for="dmg-eva-stage" class="field-label">相手の回避ランク</label>
+            <select id="dmg-eva-stage" class="select-control">${stageOptionsHtml(cfg.evaStage)}</select>
+          </div>
+        </div>
       `;
 
       $('dmg-mode-quick').addEventListener('click', () => { cfg.inputMode = 'quick16'; state.customLabelTouched = false; renderCategoryForm(); recalcAndRender(true); });
@@ -715,6 +759,8 @@
       }
       $('dmg-acc-input').addEventListener('input', (e) => { cfg.moveAcc = Number(e.target.value) || 100; recalcAndRender(true); });
       $('dmg-inc-acc').addEventListener('change', (e) => { cfg.includeAcc = e.target.checked; state.customLabelTouched = false; recalcAndRender(true); });
+      $('dmg-acc-stage').addEventListener('change', (e) => { cfg.accStage = Number(e.target.value); recalcAndRender(true); });
+      $('dmg-eva-stage').addEventListener('change', (e) => { cfg.evaStage = Number(e.target.value); recalcAndRender(true); });
       return;
     }
 
@@ -819,7 +865,94 @@
   /* ------------------------------------------------------------------------
      Recalculate & Update Probability Display + Record Dock
      ------------------------------------------------------------------------ */
+  function getActiveRecordTarget() {
+    if (!state.currentCalc) return { prob: 0.5, label: '事象判定', isBreakdown: false };
+    const idx = state.selectedBreakdownIndex;
+    const bd = state.currentCalc.breakdown || [];
+    if (idx !== null && idx >= 0 && idx < bd.length) {
+      return {
+        prob: bd[idx].prob,
+        label: bd[idx].label,
+        isBreakdown: true
+      };
+    }
+    return {
+      prob: state.currentCalc.prob,
+      label: state.currentCalc.defaultLabel,
+      isBreakdown: false
+    };
+  }
+
+  function renderBreakdownRows() {
+    const res = state.currentCalc;
+    const subWrap = $('result-sub-breakdown');
+    const hintEl = $('breakdown-select-hint');
+    if (!res || !res.breakdown || res.breakdown.length === 0) {
+      subWrap.classList.add('hidden');
+      subWrap.innerHTML = '';
+      if (hintEl) hintEl.classList.add('hidden');
+      return;
+    }
+
+    subWrap.classList.remove('hidden');
+    if (hintEl) {
+      hintEl.classList.remove('hidden');
+      if (state.selectedBreakdownIndex !== null && res.breakdown[state.selectedBreakdownIndex]) {
+        const sel = res.breakdown[state.selectedBreakdownIndex];
+        hintEl.innerHTML = `
+          <span>✓ 内訳を選択中: <strong>${escapeHtml(sel.label)}</strong> (${(sel.prob * 100).toFixed(2)}%)</span>
+          <button type="button" id="clear-breakdown-sel-btn" class="btn-inline-clear">選択解除</button>
+        `;
+        $('clear-breakdown-sel-btn').addEventListener('click', () => {
+          state.selectedBreakdownIndex = null;
+          state.customLabelTouched = false;
+          $('record-label-input').value = res.defaultLabel;
+          renderBreakdownRows();
+          updateRecordDockUI();
+        });
+      } else {
+        hintEl.innerHTML = `<span>下の内訳をタップすると、その確率を記録対象に選択できます</span>`;
+      }
+    }
+
+    subWrap.innerHTML = res.breakdown.map((b, idx) => {
+      const bp = Math.max(0, Math.min(100, b.prob * 100));
+      const isSelected = state.selectedBreakdownIndex === idx;
+      return `
+        <button type="button" class="breakdown-row${isSelected ? ' selected' : ''}" data-bidx="${idx}" aria-pressed="${isSelected ? 'true' : 'false'}">
+          <span class="breakdown-label">${isSelected ? '✓ ' : ''}${escapeHtml(b.label)}</span>
+          <div class="breakdown-bar-wrap">
+            <div class="breakdown-bar-bg">
+              <div class="breakdown-bar-fg" style="width: ${bp.toFixed(1)}%;"></div>
+            </div>
+            <span class="breakdown-val tabular">${bp.toFixed(2)}%</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    subWrap.querySelectorAll('.breakdown-row').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.bidx);
+        if (state.selectedBreakdownIndex === idx) {
+          state.selectedBreakdownIndex = null;
+          state.customLabelTouched = false;
+          $('record-label-input').value = res.defaultLabel;
+        } else {
+          state.selectedBreakdownIndex = idx;
+          state.customLabelTouched = true;
+          $('record-label-input').value = res.breakdown[idx].label;
+        }
+        renderBreakdownRows();
+        updateRecordDockUI();
+      });
+    });
+  }
+
   function recalcAndRender(updateLabelIfUntouched) {
+    if (updateLabelIfUntouched) {
+      state.selectedBreakdownIndex = null;
+    }
     const cat = state.activeCategory;
     const res = window.ProbEngine.evaluate(cat, state.configs[cat]);
     state.currentCalc = res;
@@ -838,25 +971,7 @@
     else if (res.prob >= 0.35) bar.style.backgroundColor = 'var(--luck-neutral)';
     else bar.style.backgroundColor = 'var(--accent-primary)';
 
-    const subWrap = $('result-sub-breakdown');
-    if (res.breakdown && res.breakdown.length > 0) {
-      subWrap.classList.remove('hidden');
-      subWrap.innerHTML = res.breakdown.map((b) => {
-        const bp = Math.max(0, Math.min(100, b.prob * 100));
-        return `
-          <div class="breakdown-row">
-            <span class="breakdown-label" title="${escapeHtml(b.label)}">${escapeHtml(b.label)}</span>
-            <div class="breakdown-bar-bg">
-              <div class="breakdown-bar-fg" style="width: ${bp.toFixed(1)}%;"></div>
-            </div>
-            <span class="breakdown-val tabular">${bp.toFixed(2)}%</span>
-          </div>
-        `;
-      }).join('');
-    } else {
-      subWrap.classList.add('hidden');
-      subWrap.innerHTML = '';
-    }
+    renderBreakdownRows();
 
     if (updateLabelIfUntouched && !state.customLabelTouched) {
       $('record-label-input').value = res.defaultLabel;
@@ -866,8 +981,9 @@
   }
 
   function updateRecordDockUI() {
-    const p = state.currentCalc ? state.currentCalc.prob : 0.5;
-    $('record-prob-preview').textContent = `対象確率: ${(p * 100).toFixed(2)}%`;
+    const target = getActiveRecordTarget();
+    const p = target.prob;
+    $('record-prob-preview').textContent = `対象確率: ${(p * 100).toFixed(2)}%${target.isBreakdown ? ' (内訳選択中)' : ''}`;
 
     const selfBtn = $('actor-self-btn');
     const oppBtn = $('actor-opp-btn');
@@ -901,15 +1017,16 @@
      ------------------------------------------------------------------------ */
   function recordCurrentEvent(outcomeType) {
     if (!state.currentCalc) return;
+    const target = getActiveRecordTarget();
     const turnVal = Math.max(1, parseInt($('record-turn-input').value, 10) || 1);
-    const labelVal = ($('record-label-input').value || '').trim() || state.currentCalc.defaultLabel;
+    const labelVal = ($('record-label-input').value || '').trim() || target.label;
 
     const newEv = {
       id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       turn: turnVal,
       actor: state.actor,
       label: labelVal,
-      rawProb: state.currentCalc.prob,
+      rawProb: target.prob,
       outcome: outcomeType // 'favorable' | 'unfavorable'
     };
 
@@ -1363,6 +1480,86 @@
     // Mobile bottom navigation
     document.querySelectorAll('.mob-nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => applyMobileTab(btn.dataset.mobtab));
+    });
+
+    // AI Natural Language Parser
+    function handleAIParseInput(textVal) {
+      const fb = $('ai-parse-feedback');
+      if (!window.PokeAIParser) return;
+      const parsed = window.PokeAIParser.parse(textVal);
+      if (!parsed) {
+        if (fb) {
+          fb.classList.add('hidden');
+          fb.innerHTML = '';
+        }
+        return;
+      }
+      if (!parsed.ok) {
+        if (fb) {
+          fb.classList.remove('hidden', 'is-ok');
+          fb.classList.add('is-err');
+          fb.innerHTML = `<span>${escapeHtml(parsed.error)}</span>`;
+        }
+        return;
+      }
+
+      state.activeCategory = parsed.category;
+      state.configs[parsed.category] = {
+        ...state.configs[parsed.category],
+        ...parsed.configPatch
+      };
+      state.actor = parsed.actor;
+      state.customLabelTouched = true;
+      state.selectedBreakdownIndex = null;
+
+      updateCategoryTabsUI();
+      renderCategoryForm();
+      recalcAndRender(false);
+      $('record-label-input').value = parsed.label;
+      updateRecordDockUI();
+
+      const probPct = state.currentCalc ? (state.currentCalc.prob * 100).toFixed(2) : '0.00';
+      const actorStr = parsed.actor === 'opponent' ? '相手の事象' : '自分の事象';
+      const outcomeStr = parsed.outcome === 'favorable' ? '+運 (好転)' : '-運 (悪化)';
+      const rankInfo = (parsed.accStage !== 0 || parsed.evaStage !== 0)
+        ? ` | 命中${parsed.accStage >= 0 ? '+' : ''}${parsed.accStage} / 回避${parsed.evaStage >= 0 ? '+' : ''}${parsed.evaStage}`
+        : '';
+
+      if (fb) {
+        fb.classList.remove('hidden', 'is-err');
+        fb.classList.add('is-ok');
+        fb.innerHTML = `
+          <div class="ai-fb-main">
+            <strong>🤖 AI解析結果:</strong> ${escapeHtml(parsed.detectedName)} → <strong class="tabular">${probPct}%</strong>（${actorStr} / ${outcomeStr}${rankInfo}）
+            <div class="ai-fb-reason">${escapeHtml(parsed.reason)}</div>
+          </div>
+          <button type="button" id="ai-quick-record-btn" class="btn-ai-record ${parsed.outcome === 'favorable' ? 'is-fav' : 'is-unfav'}">
+            このまま記録 (${outcomeStr})
+          </button>
+        `;
+        $('ai-quick-record-btn').addEventListener('click', () => {
+          recordCurrentEvent(parsed.outcome);
+        });
+      }
+      showToast(`AI解析完了: ${parsed.detectedName} (${probPct}%)`);
+    }
+
+    const aiInput = $('ai-nl-input');
+    const aiBtn = $('ai-nl-submit-btn');
+    if (aiBtn && aiInput) {
+      aiBtn.addEventListener('click', () => handleAIParseInput(aiInput.value));
+      aiInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAIParseInput(aiInput.value);
+        }
+      });
+    }
+    document.querySelectorAll('.ai-ex-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (aiInput) aiInput.value = chip.dataset.aiEx;
+        handleAIParseInput(chip.dataset.aiEx);
+      });
     });
 
     window.addEventListener('resize', () => applyMobileTab(state.mobileTab));

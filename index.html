@@ -77,6 +77,31 @@
         </div>
       </div>
 
+      <!-- AI Natural Language Battle Event Parser -->
+      <div class="ai-parser-bar">
+        <div class="ai-parser-header">
+          <span class="ai-badge">AI自動判定</span>
+          <span class="ai-parser-title">技名＋「当たった / 当てられた / 当てた / 外した」で自動計算</span>
+        </div>
+        <div class="ai-input-row">
+          <input
+            type="text"
+            id="ai-nl-input"
+            class="input-control ai-input"
+            placeholder="例: ドロポン 外した / 相手の絶対零度 当てられた / 回避+2 気合玉 当たった"
+            autocomplete="off"
+          />
+          <button type="button" id="ai-nl-submit-btn" class="btn-ai-calc">AI解析</button>
+        </div>
+        <div class="ai-example-chips">
+          <button type="button" class="ai-ex-chip" data-ai-ex="ハイドロポンプ 外した">ドロポン 外した</button>
+          <button type="button" class="ai-ex-chip" data-ai-ex="相手の絶対零度 当てられた">相手の絶対零度 当てられた</button>
+          <button type="button" class="ai-ex-chip" data-ai-ex="回避+2 気合玉 当たった">回避+2 気合玉 当たった</button>
+          <button type="button" class="ai-ex-chip" data-ai-ex="つららおとし 怯まされた">つらら怯み 当てられた</button>
+        </div>
+        <div id="ai-parse-feedback" class="ai-feedback hidden" aria-live="polite"></div>
+      </div>
+
       <!-- Rapid In-Battle One-Tap Presets -->
       <div class="quick-preset-bar">
         <div class="quick-preset-label">
@@ -122,6 +147,7 @@
             <span class="result-meta-item">分数近似: <strong id="result-fraction-text" class="tabular">4 / 5</strong></span>
           </div>
 
+          <div id="breakdown-select-hint" class="breakdown-select-hint hidden"></div>
           <div id="result-sub-breakdown" class="sub-breakdown"></div>
         </div>
 
@@ -320,6 +346,7 @@
   <div id="app-toast" class="toast-msg" role="status" aria-live="polite"></div>
 
   <script src="js/pokemon-data.js"></script>
+  <script src="js/ai-parser.js"></script>
   <script src="js/probability-engine.js"></script>
   <script src="js/luck-engine.js"></script>
   <script src="js/storage.js"></script>
