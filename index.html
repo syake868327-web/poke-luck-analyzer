@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ポケ運アナライザー | ポケモンバトル全確率計算・運偏差値自動診断</title>
+  <meta name="description" content="ポケモンバトルにおける命中・急所・追加効果・まひるみ・連続技・連続まもる・ダメージ乱数など全ての事象確率を厳密計算し、試合結果の保存と最終的な運の良さ（運偏差値）を自動算出する無料Webアプリ。スマホ・PC対応。" />
+  <meta name="keywords" content="ポケモン,ポケモンバトル,確率計算,運偏差値,命中率,一撃必殺,急所,まひるみ,連続まもる,ダメージ乱数,ポケ運アナライザー" />
+  <meta name="robots" content="index, follow" />
+  <meta name="google-site-verification" content="kjZeXgkBRoAYOMk14SqL6s4MtmTGRAvsRk7Ce5u7bUU" />
+  <link rel="canonical" href="https://syake868327-web.github.io/poke-luck-analyzer/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:site_name" content="ポケ運アナライザー" />
+  <meta property="og:title" content="ポケ運アナライザー | ポケモンバトル全確率計算・運偏差値自動診断" />
+  <meta property="og:description" content="ポケモンバトルの全確率計算（命中・急所・まひるみ・連続技・ダメージ乱数等）と、試合結果の保存・運偏差値の自動診断ができるスマホ・PC対応Webアプリ。" />
+  <meta property="og:url" content="https://syake868327-web.github.io/poke-luck-analyzer/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ポケ運アナライザー | ポケモンバトル全確率計算・運偏差値自動診断" />
+  <meta name="twitter:description" content="ポケモンバトルの全事象確率計算と試合ごとの運偏差値自動診断アプリ（スマホ・PC対応）" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "ポケ運アナライザー",
+      "url": "https://syake868327-web.github.io/poke-luck-analyzer/",
+      "description": "ポケモンバトルにおける命中・急所・追加効果・まひるみ・連続技・連続まもる・ダメージ乱数など全ての事象確率を厳密計算し、試合結果の保存と最終的な運の良さ（運偏差値）を自動算出するWebアプリ。",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "All",
+      "inLanguage": "ja",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      }
+    }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffffff' stroke='%23141821' stroke-width='3'/%3E%3Cpath d='M2 16a14 14 0 0 1 28 0Z' fill='%23d93829' stroke='%23141821' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23ffffff' stroke='%23141821' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <span class="pokeball-mark" aria-hidden="true"></span>
+        <div class="brand-title-wrap">
+          <h1 class="app-title">ポケ運アナライザー</h1>
+          <p class="app-subtitle">ポケモンバトル全確率計算・結果記録・総合運自動診断（第9世代SV準拠）</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="header-luck-summary-btn" class="live-luck-pill" title="現在の運診断を表示">
+          <span>運偏差値</span>
+          <strong id="header-deviation-val" class="tabular">50.0</strong>
+          <span id="header-rank-tag" class="pill-rank">C 平常</span>
+        </button>
+        <button type="button" id="load-demo-btn" class="btn-ghost" title="実戦サンプルデータを読み込む">
+          サンプル試算
+        </button>
+        <button type="button" id="theme-toggle-btn" class="btn-ghost" aria-label="テーマ切替">
+          ダーク
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Responsive Workbench -->
+  <main class="workbench">
+    <!-- LEFT COLUMN: All-Event Probability Calculator & One-Tap Recorder -->
+    <section id="pane-calculator" class="panel" aria-labelledby="calc-panel-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="calc-panel-heading" class="panel-title">バトル事象の確率計算・結果記録</h2>
+          <p class="panel-desc">プリセットまたは8カテゴリから条件を選ぶと即座に厳密確率を算出します</p>
+        </div>
+      </div>
+
+      <!-- AI Natural Language Battle Event Parser -->
+      <div class="ai-parser-bar">
+        <div class="ai-parser-header">
+          <span class="ai-badge">AI自動判定</span>
+          <span class="ai-parser-title">技名＋「当たった / 当てられた / 当てた / 外した」で自動計算</span>
+        </div>
+        <div class="ai-input-row">
+          <input
+            type="text"
+            id="ai-nl-input"
+            class="input-control ai-input"
+            placeholder="例: ドロポン 外した / 相手の絶対零度 当てられた / 回避+2 気合玉 当たった"
+            autocomplete="off"
+          />
+          <button type="button" id="ai-nl-submit-btn" class="btn-ai-calc">AI解析</button>
+        </div>
+        <div class="ai-example-chips">
+          <button type="button" class="ai-ex-chip" data-ai-ex="ハイドロポンプ 外した">ドロポン 外した</button>
+          <button type="button" class="ai-ex-chip" data-ai-ex="相手の絶対零度 当てられた">相手の絶対零度 当てられた</button>
+          <button type="button" class="ai-ex-chip" data-ai-ex="回避+2 気合玉 当たった">回避+2 気合玉 当たった</button>
+          <button type="button" class="ai-ex-chip" data-ai-ex="つららおとし 怯まされた">つらら怯み 当てられた</button>
+        </div>
+        <div id="ai-parse-feedback" class="ai-feedback hidden" aria-live="polite"></div>
+      </div>
+
+      <!-- Rapid In-Battle One-Tap Presets -->
+      <div class="quick-preset-bar">
+        <div class="quick-preset-label">
+          <span>実戦ワンタップ呼び出し</span>
+          <span>タップで条件セット</span>
+        </div>
+        <div id="quick-preset-container" class="preset-scroll" role="list"></div>
+      </div>
+
+      <!-- 8 Comprehensive Event Categories -->
+      <nav id="category-tab-nav" class="category-tabs" aria-label="確率計算カテゴリ">
+        <button type="button" id="cat-tab-accuracy" class="cat-tab active" data-cat="accuracy">① 命中・一撃必殺</button>
+        <button type="button" id="cat-tab-crit" class="cat-tab" data-cat="crit">② 急所</button>
+        <button type="button" id="cat-tab-secondary" class="cat-tab" data-cat="secondary">③ 追加効果・怯み</button>
+        <button type="button" id="cat-tab-status" class="cat-tab" data-cat="status">④ 状態異常・まひるみ</button>
+        <button type="button" id="cat-tab-multihit" class="cat-tab" data-cat="multihit">⑤ 連続技</button>
+        <button type="button" id="cat-tab-protect" class="cat-tab" data-cat="protect">⑥ 連続まもる</button>
+        <button type="button" id="cat-tab-damage" class="cat-tab" data-cat="damage">⑦ ダメージ乱数</button>
+        <button type="button" id="cat-tab-custom" class="cat-tab" data-cat="custom">⑧ 道具・特性・複合</button>
+      </nav>
+
+      <div class="panel-body">
+        <!-- Dynamic Category Form Mount -->
+        <div id="calc-form-mount" class="calc-controls"></div>
+
+        <!-- Instant Probability Showcase -->
+        <div class="result-showcase" aria-live="polite">
+          <div class="result-main-row">
+            <div>
+              <div id="result-event-caption" class="result-headline-label">技が命中する確率</div>
+              <div id="result-formula-note" class="field-hint">基本命中 80% × ランク補正 1.00倍</div>
+            </div>
+            <div id="result-primary-pct" class="result-big-prob tabular">80.00%</div>
+          </div>
+
+          <div class="prob-meter-track">
+            <div id="result-prob-bar" class="prob-meter-fill" style="width: 80%;"></div>
+          </div>
+
+          <div class="result-meta-row">
+            <span class="result-meta-item">非発生率: <strong id="result-complement-pct" class="tabular">20.00%</strong></span>
+            <span class="result-meta-item">発生頻度目安: <strong id="result-odds-text" class="tabular">約 1.25回に1回</strong></span>
+            <span class="result-meta-item">分数近似: <strong id="result-fraction-text" class="tabular">4 / 5</strong></span>
+          </div>
+
+          <div id="breakdown-select-hint" class="breakdown-select-hint hidden"></div>
+          <div id="result-sub-breakdown" class="sub-breakdown"></div>
+        </div>
+
+        <!-- One-Tap Match Event Recording Dock -->
+        <div class="record-dock">
+          <div class="field-label" style="margin-bottom: 0.5rem;">
+            <span>この判定結果を現在の試合ログに記録</span>
+            <span id="record-prob-preview" class="field-hint tabular">対象確率: 80.00%</span>
+          </div>
+
+          <div class="record-dock-top">
+            <div class="field-group">
+              <label for="record-turn-input" class="field-hint">ターン</label>
+              <input type="number" id="record-turn-input" class="input-control tabular" min="1" max="999" value="1" />
+            </div>
+            <div class="field-group">
+              <label for="record-label-input" class="field-hint">事象メモ（自動入力・編集可）</label>
+              <input type="text" id="record-label-input" class="input-control" maxlength="80" value="ハイドロポンプ 命中判定" />
+            </div>
+          </div>
+
+          <div class="perspective-row">
+            <div class="segmented" role="group" aria-label="誰の事象か">
+              <button type="button" id="actor-self-btn" class="seg-btn actor-btn active active-self" data-actor="self">
+                自分の事象（発生＝自分に有利）
+              </button>
+              <button type="button" id="actor-opp-btn" class="seg-btn actor-btn" data-actor="opponent">
+                相手の事象（相手成功＝自分に不利）
+              </button>
+            </div>
+          </div>
+
+          <div class="record-btn-pair">
+            <button type="button" id="record-favorable-btn" class="btn-record btn-record-good">
+              <span id="record-fav-main-text">✓ 成功・発生した（+運）</span>
+              <span id="record-fav-sub-text" class="btn-record-sub tabular">期待差分 +0.20 / 自分に有利</span>
+            </button>
+            <button type="button" id="record-unfavorable-btn" class="btn-record btn-record-bad">
+              <span id="record-unfav-main-text">✕ 失敗・外れた（-運）</span>
+              <span id="record-unfav-sub-text" class="btn-record-sub tabular">期待差分 -0.80 / 自分に不利</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Live Luck Analyzer & Saved Battle History -->
+    <aside id="pane-right" class="panel right-col-sticky" aria-label="運診断と保存履歴">
+      <div class="panel-subtabs">
+        <button type="button" id="subtab-current-btn" class="subtab-btn active">
+          現在の試合・運診断 (<span id="current-event-count" class="tabular">0</span>)
+        </button>
+        <button type="button" id="subtab-history-btn" class="subtab-btn">
+          保存履歴・通算運 (<span id="saved-match-count" class="tabular">0</span>)
+        </button>
+      </div>
+
+      <!-- Subview A: Current Match Luck Evaluation -->
+      <div id="view-current-match" class="panel-body">
+        <div class="luck-summary-box">
+          <div class="luck-score-header">
+            <div>
+              <span class="field-hint">現在の試合の総合運偏差値（基準 50.0）</span>
+              <div id="luck-deviation-big" class="luck-deviation-num tabular">50.0</div>
+            </div>
+            <div id="luck-rank-badge" class="luck-rank-badge">
+              C 平常運
+            </div>
+          </div>
+
+          <div class="deviation-gauge-wrap">
+            <div class="deviation-scale-labels tabular">
+              <span>20 大凶</span>
+              <span>35 不運</span>
+              <span>50 平常</span>
+              <span>65 豪運</span>
+              <span>80 神運</span>
+            </div>
+            <div class="deviation-track">
+              <div class="deviation-center-mark"></div>
+              <div id="deviation-fill-bar" class="deviation-bar" style="left: 50%; width: 0%;"></div>
+            </div>
+          </div>
+
+          <p id="luck-verdict-comment" class="luck-verdict-text">
+            左の計算機からバトル中の判定結果（命中・急所・追加効果・しびれ等）を記録すると、統計的な運の良さを自動算出します。
+          </p>
+
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <span class="kpi-label">好転 実績 / 期待値</span>
+              <span id="kpi-exp-actual" class="kpi-val tabular">0 / 0.00</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">上振れ・下振れ率</span>
+              <span id="kpi-percentile" class="kpi-val tabular">50.0%</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">自分側の運偏差</span>
+              <span id="kpi-self-luck" class="kpi-val tabular">50.0</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">被弾(相手)運偏差</span>
+              <span id="kpi-opp-luck" class="kpi-val tabular">50.0</span>
+            </div>
+          </div>
+
+          <div id="turning-point-box" class="turning-point-banner hidden">
+            <span id="turning-point-text">最大要因: —</span>
+            <strong id="turning-point-impact" class="tabular"></strong>
+          </div>
+        </div>
+
+        <!-- Recorded Events Timeline -->
+        <div class="timeline-header">
+          <h3 class="timeline-title">記録済み事象ログ</h3>
+          <div class="timeline-actions">
+            <button type="button" id="undo-event-btn" class="btn-ghost">1つ戻す</button>
+            <button type="button" id="clear-events-btn" class="btn-ghost">リセット</button>
+          </div>
+        </div>
+
+        <div id="current-events-list" class="event-list">
+          <div class="empty-state">
+            まだ事象が記録されていません。<br />「サンプル試算」ボタンで実戦例の自動診断も体験できます。
+          </div>
+        </div>
+
+        <!-- Save Current Match to Persistent Storage -->
+        <div class="save-match-card">
+          <div class="field-label">
+            <span>この試合の結果と運診断を保存</span>
+            <span class="field-hint">ブラウザに自動永続保存</span>
+          </div>
+          <div class="save-match-row">
+            <input type="text" id="match-title-input" class="input-control" placeholder="対戦メモ（例: ランクマ vs カイリュー構築）" maxlength="60" />
+            <select id="match-outcome-select" class="select-control" aria-label="試合の勝敗">
+              <option value="WIN">WIN (勝利)</option>
+              <option value="LOSE">LOSE (敗北)</option>
+              <option value="DRAW">DRAW (引分)</option>
+            </select>
+          </div>
+          <button type="button" id="save-match-btn" class="btn-primary" disabled>
+            試合結果を保存して履歴に追加
+          </button>
+        </div>
+      </div>
+
+      <!-- Subview B: Saved Matches & Career Luck Analytics -->
+      <div id="view-saved-history" class="panel-body hidden">
+        <div class="career-banner">
+          <div class="luck-score-header" style="flex-wrap: wrap;">
+            <div>
+              <span class="field-hint">全保存試合の通算運偏差値</span>
+              <div id="career-deviation-val" class="luck-deviation-num tabular">50.0</div>
+            </div>
+            <div style="text-align: right;">
+              <span class="field-hint">通算戦績（総事象数）</span>
+              <div id="career-record-text" class="kpi-val tabular" style="font-size: 0.98rem; white-space: nowrap;">0勝 0敗 (0件)</div>
+            </div>
+          </div>
+          <p id="career-insight-text" class="luck-verdict-text" style="margin-top: 0.45rem;">
+            試合結果を保存すると、長期的な上振れ・下振れ傾向と勝率の関係を自動集計します。
+          </p>
+          <div style="margin-top: 0.7rem; display: flex; flex-wrap: wrap; gap: 0.45rem;">
+            <button type="button" id="export-json-btn" class="btn-ghost">JSONバックアップ保存</button>
+            <label for="import-json-input" class="btn-ghost" style="cursor: pointer;">
+              JSONデータ読込
+              <input type="file" id="import-json-input" accept="application/json,.json" class="hidden" />
+            </label>
+            <button type="button" id="clear-history-btn" class="btn-ghost">全履歴削除</button>
+          </div>
+        </div>
+
+        <div id="saved-matches-list" class="saved-list">
+          <div class="empty-state">保存された試合履歴はまだありません。</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Sticky Bottom Tab Bar -->
+  <nav class="mobile-bottom-nav" aria-label="モバイル画面切替">
+    <button type="button" id="mob-tab-calc" class="mob-nav-btn active" data-mobtab="calc">
+      <span>確率計算・記録</span>
+    </button>
+    <button type="button" id="mob-tab-luck" class="mob-nav-btn" data-mobtab="luck">
+      <span>運診断・ログ (<span id="mob-event-count" class="tabular">0</span>)</span>
+    </button>
+    <button type="button" id="mob-tab-history" class="mob-nav-btn" data-mobtab="history">
+      <span>保存履歴 (<span id="mob-history-count" class="tabular">0</span>)</span>
+    </button>
+  </nav>
+
+  <!-- Feedback Toast -->
+  <div id="app-toast" class="toast-msg" role="status" aria-live="polite"></div>
+
+  <script src="js/pokemon-data.js"></script>
+  <script src="js/ai-parser.js"></script>
+  <script src="js/probability-engine.js"></script>
+  <script src="js/luck-engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

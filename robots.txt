@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://syake868327-web.github.io/poke-luck-analyzer/sitemap.xml
